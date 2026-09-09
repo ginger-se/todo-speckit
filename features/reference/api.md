@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current after Feature 2 (Todo List Management)
+**Status:** current after Feature 3 (Todo List Item Management)
 
 API mount path: `/todo/` (see `backend/server.js`).
 
@@ -15,7 +15,11 @@ API mount path: `/todo/` (see `backend/server.js`).
 | `GET` | `/todo/lists` | Bearer | Lists owned by the authenticated user (alphabetical by name) |
 | `POST` | `/todo/lists` | Bearer | Create a list for the authenticated user (`201`) |
 | `PUT` | `/todo/lists/:listId` | Bearer | Rename an owned list (`200`); other user's id → `404` |
-| `DELETE` | `/todo/lists/:listId` | Bearer | Delete an owned list (`200`); other user's id → `404` |
+| `DELETE` | `/todo/lists/:listId` | Bearer | Delete an owned list and its todos (`200`); other user's id → `404` |
+| `GET` | `/todo/lists/:listId/todos` | Bearer | Todos in an owned list (incomplete first, then `createdAt` ASC) |
+| `POST` | `/todo/lists/:listId/todos` | Bearer | Add a todo to an owned list (`201`) |
+| `PUT` | `/todo/todos/:id` | Bearer | Update title and/or `completed` on an owned todo |
+| `DELETE` | `/todo/todos/:id` | Bearer | Delete an owned todo |
 
 ### Login / register success payload
 
@@ -45,10 +49,26 @@ API mount path: `/todo/` (see `backend/server.js`).
 
 **Create body:** `{ "name": "Groceries" }` — any `userId` in the body is ignored; ownership comes from the session.
 
+### Todo success payload (`200` / `201`)
+
+```json
+{
+  "id": 10,
+  "listId": 1,
+  "title": "Buy milk",
+  "completed": false,
+  "userId": 42,
+  "createdAt": "2026-07-02T12:05:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
+**Create body:** `{ "title": "Buy milk" }` — any `userId` / spoofed ownership in the body is ignored.
+
 ## Conventions
 
 - Flat JSON responses (no `{ success, data }` envelope).
 - Errors: `{ "message": "..." }`.
 - Authenticated routes: `Authorization: Bearer <token>`.
 - Missing/invalid/expired token → `401` with an `Unauthorized! …` message.
-- Cross-user list access → `404` (never `403`).
+- Cross-user list or todo access → `404` (never `403`).

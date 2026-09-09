@@ -4,6 +4,7 @@ import logger from "../config/logger.js";
 const Session = db.session;
 const User = db.user;
 const List = db.list;
+const Todo = db.todo;
 
 /**
  * Require a valid Bearer token backed by a non-expired Session row.
@@ -68,6 +69,20 @@ export async function getAccessibleListOrNull(req, listId) {
   }
 
   return List.findOne({
+    where: { id, userId: req.user.id },
+  });
+}
+
+/**
+ * Return the todo if it belongs to req.user; otherwise null (treat as not found).
+ */
+export async function getAccessibleTodoOrNull(req, todoId) {
+  const id = parseInt(todoId, 10);
+  if (Number.isNaN(id)) {
+    return null;
+  }
+
+  return Todo.findOne({
     where: { id, userId: req.user.id },
   });
 }

@@ -43,4 +43,13 @@ export const createListDirect = async (userId, name) => {
   return db.list.create({ userId, name });
 };
 
+export const createTodoDirect = async (overrides = {}) => {
+  return db.todo.create({
+    title: overrides.title || "Buy milk",
+    listId: overrides.listId,
+    userId: overrides.userId,
+    completed: overrides.completed ?? false,
+  });
+};
+
 export const authHeader = (token) => ({ Authorization: `Bearer ${token}` });
