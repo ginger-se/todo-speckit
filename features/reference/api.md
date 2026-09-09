@@ -1,15 +1,36 @@
 # API Reference
 
-**Status:** empty starter — no application endpoints yet.
+**Status:** current after Feature 1 (User Authentication & Session Management)
 
-API mount path defaults to `/api` (see `backend/server.js`). Update this file when endpoints merge to `dev`.
+API mount path: `/todo/` (see `backend/server.js`).
 
 ## Endpoints
 
-*(none)*
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| `GET` | `/todo/health` | No | Health check `{ status: "ok" }` |
+| `POST` | `/todo/register` | No | Create account; returns session payload (`201`) |
+| `POST` | `/todo/login` | No | Authenticate; returns session payload (`200`) |
+| `POST` | `/todo/logout` | Bearer | Invalidate current session token |
+| `GET` | `/todo/lists` | Bearer | Feature 1 stub — returns `[]` for the authenticated user (full CRUD in Feature 2) |
+
+### Login / register success payload
+
+```json
+{
+  "userId": 1,
+  "username": "jdoe",
+  "email": "jdoe@example.com",
+  "fName": "Jane",
+  "lName": "Doe",
+  "role": "worker",
+  "token": "<jwt>"
+}
+```
 
 ## Conventions
 
 - Flat JSON responses (no `{ success, data }` envelope).
 - Errors: `{ "message": "..." }`.
-- Authenticated routes: `Authorization: Bearer <token>` (when Feature auth is implemented).
+- Authenticated routes: `Authorization: Bearer <token>`.
+- Missing/invalid/expired token → `401` with an `Unauthorized! …` message.
