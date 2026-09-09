@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current after Feature 1 (User Authentication & Session Management)
+**Status:** current after Feature 2 (Todo List Management)
 
 Update this file when a feature that defines schema merges to `dev`.
 
@@ -30,7 +30,18 @@ Update this file when a feature that defines schema merges to `dev`.
 | `userId` | INTEGER FK | Required; references `users.id` |
 | `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
 
+### `lists`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `name` | STRING(100) | Required; trimmed; max 100 chars |
+| `userId` | INTEGER FK | Required; references `users.id`; set from `req.user.id` on create |
+| `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
+
 ## Associations
 
 * `User` hasMany `Session` (`as: "sessions"`, `foreignKey: "userId"`)
 * `Session` belongsTo `User` (`as: "user"`, `foreignKey: "userId"`)
+* `User` hasMany `List` (`as: "lists"`, `foreignKey: "userId"`)
+* `List` belongsTo `User` (`as: "user"`, `foreignKey: "userId"`)

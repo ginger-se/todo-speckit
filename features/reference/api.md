@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current after Feature 1 (User Authentication & Session Management)
+**Status:** current after Feature 2 (Todo List Management)
 
 API mount path: `/todo/` (see `backend/server.js`).
 
@@ -12,7 +12,10 @@ API mount path: `/todo/` (see `backend/server.js`).
 | `POST` | `/todo/register` | No | Create account; returns session payload (`201`) |
 | `POST` | `/todo/login` | No | Authenticate; returns session payload (`200`) |
 | `POST` | `/todo/logout` | Bearer | Invalidate current session token |
-| `GET` | `/todo/lists` | Bearer | Feature 1 stub — returns `[]` for the authenticated user (full CRUD in Feature 2) |
+| `GET` | `/todo/lists` | Bearer | Lists owned by the authenticated user (alphabetical by name) |
+| `POST` | `/todo/lists` | Bearer | Create a list for the authenticated user (`201`) |
+| `PUT` | `/todo/lists/:listId` | Bearer | Rename an owned list (`200`); other user's id → `404` |
+| `DELETE` | `/todo/lists/:listId` | Bearer | Delete an owned list (`200`); other user's id → `404` |
 
 ### Login / register success payload
 
@@ -28,9 +31,24 @@ API mount path: `/todo/` (see `backend/server.js`).
 }
 ```
 
+### List success payload (`200` / `201`)
+
+```json
+{
+  "id": 1,
+  "name": "Groceries",
+  "userId": 42,
+  "createdAt": "2026-07-02T12:00:00.000Z",
+  "updatedAt": "2026-07-02T12:00:00.000Z"
+}
+```
+
+**Create body:** `{ "name": "Groceries" }` — any `userId` in the body is ignored; ownership comes from the session.
+
 ## Conventions
 
 - Flat JSON responses (no `{ success, data }` envelope).
 - Errors: `{ "message": "..." }`.
 - Authenticated routes: `Authorization: Bearer <token>`.
 - Missing/invalid/expired token → `401` with an `Unauthorized! …` message.
+- Cross-user list access → `404` (never `403`).

@@ -3,6 +3,7 @@ import logger from "../config/logger.js";
 
 const Session = db.session;
 const User = db.user;
+const List = db.list;
 
 /**
  * Require a valid Bearer token backed by a non-expired Session row.
@@ -55,6 +56,20 @@ export async function authenticate(req, res, next) {
       message: "Unauthorized! Authentication failed.",
     });
   }
+}
+
+/**
+ * Return the list if it belongs to req.user; otherwise null (treat as not found).
+ */
+export async function getAccessibleListOrNull(req, listId) {
+  const id = parseInt(listId, 10);
+  if (Number.isNaN(id)) {
+    return null;
+  }
+
+  return List.findOne({
+    where: { id, userId: req.user.id },
+  });
 }
 
 export function requireAdmin(req, res, next) {

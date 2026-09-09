@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules currently in force (Feature 1).
+**Living snapshot** of product rules currently in force (Features 1–2).
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -24,8 +24,19 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Authenticated requests resolve to `req.user.id` | `authenticate` sets `{ id, role, organizationId }` | Feature 1 FR-008 |
 | Client stores session under localStorage key `user` | `Utils.setStore("user", …)` after login/register | Feature 1 US-1.3 |
 | Logout clears server session then local `user` | `POST /todo/logout` + `Utils.removeItem("user")` | Feature 1 US-1.4 |
-| Unauthenticated UI → redirect to login; guest on login/register while signed in → home | `router.beforeEach` | Feature 1 US-1.5 / US-1.3 |
+| Unauthenticated UI → redirect to login; guest on login/register while signed in → home | `router.beforeEach` | Feature 1 US-1.5 / Feature 2 US-2.5 |
 | Axios attaches Bearer token; on `401` clears `user` and routes to login | `services.js` interceptors | Feature 1 US-1.3 |
+
+## Lists (ownership & CRUD)
+
+| Rule | Enforcement | Provenance |
+|------|-------------|------------|
+| All list endpoints require `authenticate` | `list.routes.js` | Feature 2 FR-001 |
+| List belongs to one user for life; `userId` set only from `req.user.id` on create | `list.controller` create | Feature 2 FR-002 / FR-004 |
+| Reads/updates/deletes filter by `userId: req.user.id` via `getAccessibleListOrNull` | authorization helper + controller | Feature 2 FR-003 |
+| Cross-user access → `404` `List with id=<id> not found.` | update/delete controllers | Feature 2 US-2.5 |
+| Names trimmed; empty rejected; max 100 chars | controller validation | Feature 2 FR-005 |
+| Lists ordered alphabetically by name | `findAll` `order: [["name","ASC"]]` | Feature 2 FR-006 |
 
 ## Validation
 
@@ -36,10 +47,14 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Duplicate username → `400` `"Username is already taken."` | Register controller | Feature 1 edge cases |
 | Duplicate email → `400` `"Email is already registered."` | Register controller | Feature 1 edge cases |
 | Invalid credentials → `401` `"Invalid username or password."` (same message either field) | Login controller | Feature 1 edge cases |
+| Empty list name → `"List name is required."` | Client + server | Feature 2 US-2.1 |
+| List name > 100 chars → `"List name must be 100 characters or fewer."` | Server `400` | Feature 2 US-2.1 |
 
-## UI (Feature 1)
+## UI
 
 | Rule | Enforcement | Provenance |
 |------|-------------|------------|
-| No `MenuBar` — full-screen login, register, and home placeholder | `App.vue` shell + views | Feature 1 Screen Requirements |
-| Home shows welcome with first name and **Sign out** | `Home.vue` | Feature 1 Screen Requirements |
+| `MenuBar` with user name + Sign out; hidden on login/register | `App.vue` + `MenuBar.vue` | Feature 2 Screen Requirements |
+| Single-view dashboard (`Dashboard.vue`) — My Lists, dialogs for add/rename/delete | route `home` | Feature 2 FR-007 |
+| Empty state: **"No lists yet. Create your first list."** | `Dashboard.vue` | Feature 2 US-2.2 |
+| Row icon actions: Edit list / Delete list (`aria-label`, `size="small"`) | `Dashboard.vue` | Feature 2 US-2.3 |

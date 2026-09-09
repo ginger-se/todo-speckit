@@ -38,3 +38,9 @@ export const createUserDirect = async (overrides = {}) => {
 
   return { user, password };
 };
+
+export const createListDirect = async (userId, name) => {
+  return db.list.create({ userId, name });
+};
+
+export const authHeader = (token) => ({ Authorization: `Bearer ${token}` });
