@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current after Feature 3 (Todo List Item Management)
+**Status:** current after Feature 4 (User Profile Management)
 
 API mount path: `/todo/` (see `backend/server.js`).
 
@@ -20,6 +20,8 @@ API mount path: `/todo/` (see `backend/server.js`).
 | `POST` | `/todo/lists/:listId/todos` | Bearer | Add a todo to an owned list (`201`) |
 | `PUT` | `/todo/todos/:id` | Bearer | Update title and/or `completed` on an owned todo |
 | `DELETE` | `/todo/todos/:id` | Bearer | Delete an owned todo |
+| `GET` | `/todo/users/:id` | Bearer | Fetch own profile only (`:id` must equal `req.user.id`) |
+| `PUT` | `/todo/users/:id` | Bearer | Update own profile; optional password |
 
 ### Login / register success payload
 
@@ -65,10 +67,27 @@ API mount path: `/todo/` (see `backend/server.js`).
 
 **Create body:** `{ "title": "Buy milk" }` — any `userId` / spoofed ownership in the body is ignored.
 
+### Profile success payload (`200`)
+
+```json
+{
+  "id": 42,
+  "fName": "Jane",
+  "lName": "Doe",
+  "email": "jane@example.com",
+  "username": "jdoe",
+  "role": "worker",
+  "createdAt": "2026-07-02T12:00:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
+**Update body:** `fName`, `lName`, `email`, `username` required; `password` optional (min 8 when provided). Never returns a password hash.
+
 ## Conventions
 
 - Flat JSON responses (no `{ success, data }` envelope).
 - Errors: `{ "message": "..." }`.
 - Authenticated routes: `Authorization: Bearer <token>`.
 - Missing/invalid/expired token → `401` with an `Unauthorized! …` message.
-- Cross-user list or todo access → `404` (never `403`).
+- Cross-user list, todo, or profile access → `404` (never `403`).

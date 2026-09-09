@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules currently in force (Features 1–3).
+**Living snapshot** of product rules currently in force (Features 1–4).
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -52,14 +52,26 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Order: incomplete first, then `createdAt` ASC | `findAllByList` | Feature 3 FR-009 |
 | Cross-user todo access → `404` `Todo with id=<id> not found.` | update/delete | Feature 3 US-3.5 |
 
+## Profile
+
+| Rule | Enforcement | Provenance |
+|------|-------------|------------|
+| Profile endpoints require `authenticate` | `user.routes.js` | Feature 4 FR-001 |
+| Self-access only via `getAccessibleUserOrNull` (`:id` must equal `req.user.id`) | authorization helper | Feature 4 FR-002 / FR-003 |
+| Fields trimmed; username lowercased; empty required fields rejected | `user.controller` update | Feature 4 FR-004 / FR-006 |
+| Password optional on update; min 8 + bcrypt when provided | `user.controller` update | Feature 4 FR-005 |
+| Responses never include password hash | default scope + profile payload | Feature 4 FR-007 |
+| After save, refresh `localStorage` `user` and dispatch `user-logged-in` | `MenuBar.vue` | Feature 4 FR-008 |
+
 ## Validation
 
 | Rule | Enforcement | Provenance |
 |------|-------------|------------|
 | Registration email uses shared `emailRules` (required + format) | `frontend/src/config/validation.js` on Register view | Feature 1 FR-009 |
-| Password minimum 8 characters | Client rules + server `400` | Feature 1 Gherkin / ADR-0002 |
-| Duplicate username → `400` `"Username is already taken."` | Register controller | Feature 1 edge cases |
-| Duplicate email → `400` `"Email is already registered."` | Register controller | Feature 1 edge cases |
+| Edit Profile uses shared `emailRules` | `MenuBar.vue` | Feature 4 FR-009 |
+| Password minimum 8 characters | Client rules + server `400` | Feature 1 Gherkin / ADR-0002 / Feature 4 |
+| Duplicate username → `400` `"Username is already taken."` | Register / profile update | Feature 1 / Feature 4 |
+| Duplicate email → `400` `"Email is already registered."` | Register / profile update | Feature 1 / Feature 4 |
 | Invalid credentials → `401` `"Invalid username or password."` (same message either field) | Login controller | Feature 1 edge cases |
 | Empty list name → `"List name is required."` | Client + server | Feature 2 US-2.1 |
 | List name > 100 chars → `"List name must be 100 characters or fewer."` | Server `400` | Feature 2 US-2.1 |
@@ -69,7 +81,10 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 
 | Rule | Enforcement | Provenance |
 |------|-------------|------------|
-| `MenuBar` with user name + Sign out; hidden on login/register | `App.vue` + `MenuBar.vue` | Feature 2 Screen Requirements |
+| `MenuBar` hidden on login/register | `App.vue` | Feature 2 |
+| Profile icon + dropdown (name, username, email, Edit Profile, Log out) | `MenuBar.vue` | Feature 4 US-4.1 / US-4.3 |
+| No standalone **Sign out** on menu bar | `MenuBar.vue` | Feature 4 US-4.4 |
+| Edit Profile dialog with optional password | `MenuBar.vue` | Feature 4 US-4.2 |
 | Single-view dashboard (`Dashboard.vue`) — My Lists, dialogs for add/rename/delete | route `home` | Feature 2 FR-007 |
 | Empty state: **"No lists yet. Create your first list."** | `Dashboard.vue` | Feature 2 US-2.2 |
 | Row icon actions: Items / Edit list / Delete list (`aria-label`, `size="small"`) | `Dashboard.vue` | Feature 2 US-2.3 / Feature 3 FR-010 |

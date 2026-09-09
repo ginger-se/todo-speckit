@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current after Feature 3 (Todo List Item Management)
+**Status:** current after Feature 4 (User Profile Management)
 
 Update this file when a feature that defines schema merges to `dev`.
 
@@ -11,12 +11,12 @@ Update this file when a feature that defines schema merges to `dev`.
 | Field | Type | Rules |
 |-------|------|-------|
 | `id` | INTEGER PK | Auto-increment |
-| `fName` | STRING | Required |
-| `lName` | STRING | Required |
-| `email` | STRING | Required, unique |
-| `username` | STRING(100) | Required, unique; stored lowercase |
-| `password` | STRING(255) | Required; bcrypt hash; excluded from default scope |
-| `role` | STRING(20) | Default `worker` |
+| `fName` | STRING | Required; editable via profile `PUT` |
+| `lName` | STRING | Required; editable via profile `PUT` |
+| `email` | STRING | Required, unique; editable via profile `PUT` |
+| `username` | STRING(100) | Required, unique; stored lowercase; editable via profile `PUT` |
+| `password` | STRING(255) | Required; bcrypt hash; optional on profile update; excluded from default scope / API responses |
+| `role` | STRING(20) | Default `worker`; read-only in profile API |
 | `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
 
 ### `sessions`

@@ -87,6 +87,18 @@ export async function getAccessibleTodoOrNull(req, todoId) {
   });
 }
 
+/**
+ * Return the user if :id matches req.user.id; otherwise null (self-access only).
+ */
+export async function getAccessibleUserOrNull(req, userId) {
+  const id = parseInt(userId, 10);
+  if (Number.isNaN(id) || id !== req.user.id) {
+    return null;
+  }
+
+  return User.findByPk(id);
+}
+
 export function requireAdmin(req, res, next) {
   if (req.user?.role === "admin" || req.user?.role === "superadmin") {
     return next();
