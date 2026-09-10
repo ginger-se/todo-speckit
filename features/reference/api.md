@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current after Feature 4 (User Profile Management)
+**Status:** current after Feature 5 (Todo Due Date)
 
 API mount path: `/todo/` (see `backend/server.js`).
 
@@ -16,9 +16,9 @@ API mount path: `/todo/` (see `backend/server.js`).
 | `POST` | `/todo/lists` | Bearer | Create a list for the authenticated user (`201`) |
 | `PUT` | `/todo/lists/:listId` | Bearer | Rename an owned list (`200`); other user's id → `404` |
 | `DELETE` | `/todo/lists/:listId` | Bearer | Delete an owned list and its todos (`200`); other user's id → `404` |
-| `GET` | `/todo/lists/:listId/todos` | Bearer | Todos in an owned list (incomplete first, then `createdAt` ASC) |
-| `POST` | `/todo/lists/:listId/todos` | Bearer | Add a todo to an owned list (`201`) |
-| `PUT` | `/todo/todos/:id` | Bearer | Update title and/or `completed` on an owned todo |
+| `GET` | `/todo/lists/:listId/todos` | Bearer | Todos in an owned list (incomplete first, then `createdAt` ASC); includes `dueDate` |
+| `POST` | `/todo/lists/:listId/todos` | Bearer | Add a todo to an owned list (`201`); optional `dueDate` |
+| `PUT` | `/todo/todos/:id` | Bearer | Update title, `completed`, and/or `dueDate` (`null` clears) |
 | `DELETE` | `/todo/todos/:id` | Bearer | Delete an owned todo |
 | `GET` | `/todo/users/:id` | Bearer | Fetch own profile only (`:id` must equal `req.user.id`) |
 | `PUT` | `/todo/users/:id` | Bearer | Update own profile; optional password |
@@ -59,13 +59,15 @@ API mount path: `/todo/` (see `backend/server.js`).
   "listId": 1,
   "title": "Buy milk",
   "completed": false,
+  "dueDate": "2026-07-15",
   "userId": 42,
   "createdAt": "2026-07-02T12:05:00.000Z",
   "updatedAt": "2026-07-02T12:05:00.000Z"
 }
 ```
 
-**Create body:** `{ "title": "Buy milk" }` — any `userId` / spoofed ownership in the body is ignored.
+**Create body:** `{ "title": "Buy milk", "dueDate": "2026-07-15" }` — `dueDate` optional; omit or `null` for none. Invalid dates → `400`.
+**Update body:** any of `title`, `completed`, `dueDate`; omit `dueDate` to leave unchanged; `dueDate: null` clears it.
 
 ### Profile success payload (`200`)
 

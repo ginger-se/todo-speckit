@@ -49,6 +49,7 @@ export const createTodoDirect = async (overrides = {}) => {
     listId: overrides.listId,
     userId: overrides.userId,
     completed: overrides.completed ?? false,
+    dueDate: overrides.dueDate ?? null,
   });
 };
 

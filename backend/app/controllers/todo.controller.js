@@ -10,6 +10,9 @@ const Todo = db.todo;
 const exports = {};
 
 const MAX_TITLE_LENGTH = 255;
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const INVALID_DUE_DATE_MESSAGE =
+  "Due date must be a valid date in YYYY-MM-DD format.";
 
 function validateTodoTitle(rawTitle) {
   if (rawTitle === undefined || rawTitle === null) {
@@ -25,6 +28,40 @@ function validateTodoTitle(rawTitle) {
   }
 
   return { title };
+}
+
+/**
+ * Parse optional dueDate from request body.
+ * - omitted (undefined): { omitted: true }
+ * - null or "": { dueDate: null }
+ * - valid YYYY-MM-DD: { dueDate }
+ * - invalid: { error }
+ */
+function parseDueDateInput(raw) {
+  if (raw === undefined) {
+    return { omitted: true };
+  }
+
+  if (raw === null || raw === "") {
+    return { dueDate: null };
+  }
+
+  const value = String(raw).trim();
+  if (!DATE_ONLY_REGEX.test(value)) {
+    return { error: INVALID_DUE_DATE_MESSAGE };
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return { error: INVALID_DUE_DATE_MESSAGE };
+  }
+
+  return { dueDate: value };
 }
 
 exports.findAllByList = async (req, res) => {
@@ -75,11 +112,17 @@ exports.create = async (req, res) => {
       return res.status(400).send({ message: error });
     }
 
+    const dueDateResult = parseDueDateInput(req.body.dueDate);
+    if (dueDateResult.error) {
+      return res.status(400).send({ message: dueDateResult.error });
+    }
+
     const todo = await Todo.create({
       title,
       listId,
       userId: req.user.id,
       completed: false,
+      dueDate: dueDateResult.omitted ? null : dueDateResult.dueDate,
     });
 
     return res.status(201).send(todo);
@@ -113,6 +156,14 @@ exports.update = async (req, res) => {
 
     if (req.body.completed !== undefined) {
       todo.completed = Boolean(req.body.completed);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(req.body, "dueDate")) {
+      const dueDateResult = parseDueDateInput(req.body.dueDate);
+      if (dueDateResult.error) {
+        return res.status(400).send({ message: dueDateResult.error });
+      }
+      todo.dueDate = dueDateResult.dueDate;
     }
 
     await todo.save();

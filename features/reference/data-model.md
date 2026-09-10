@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current after Feature 4 (User Profile Management)
+**Status:** current after Feature 5 (Todo Due Date)
 
 Update this file when a feature that defines schema merges to `dev`.
 
@@ -47,6 +47,7 @@ Update this file when a feature that defines schema merges to `dev`.
 | `listId` | INTEGER FK | Required; references `lists.id`; removed when list is deleted |
 | `title` | STRING(255) | Required; trimmed; max 255 chars |
 | `completed` | BOOLEAN | Default `false` |
+| `dueDate` | DATEONLY | Nullable; optional calendar date (`YYYY-MM-DD`) |
 | `userId` | INTEGER FK | Required; references `users.id`; set from `req.user.id` on create |
 | `createdAt` / `updatedAt` | DATE | Sequelize timestamps |
 

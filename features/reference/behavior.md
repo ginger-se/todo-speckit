@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules currently in force (Features 1–4).
+**Living snapshot** of product rules currently in force (Features 1–5).
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -51,6 +51,9 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Titles trimmed; empty rejected; max 255 chars | controller validation | Feature 3 FR-006 |
 | Order: incomplete first, then `createdAt` ASC | `findAllByList` | Feature 3 FR-009 |
 | Cross-user todo access → `404` `Todo with id=<id> not found.` | update/delete | Feature 3 US-3.5 |
+| Optional `dueDate` (`YYYY-MM-DD` or `null`); omit on PUT leaves unchanged | `todo.controller` | Feature 5 FR-002–FR-006 |
+| Invalid due date → `400` `"Due date must be a valid date in YYYY-MM-DD format."` | create/update | Feature 5 FR-004 |
+| Overdue styling (frontend only): incomplete + `dueDate` before local today | `isTodoOverdue` / Dashboard | Feature 5 FR-008 |
 
 ## Profile
 
@@ -89,5 +92,6 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Empty state: **"No lists yet. Create your first list."** | `Dashboard.vue` | Feature 2 US-2.2 |
 | Row icon actions: Items / Edit list / Delete list (`aria-label`, `size="small"`) | `Dashboard.vue` | Feature 2 US-2.3 / Feature 3 FR-010 |
 | List-items dialog with add/edit/delete nested dialogs; empty **"No todos in this list yet."** | `Dashboard.vue` | Feature 3 Screen Requirements |
+| Optional due date on add/edit; formatted date on rows; overdue uses error color | `Dashboard.vue` | Feature 5 Screen Requirements |
 | Completed todos struck-through / muted | `Dashboard.vue` | Feature 3 US-3.3 |
 | **+ Add Item** only inside the items dialog | `Dashboard.vue` | Feature 3 US-3.1 |

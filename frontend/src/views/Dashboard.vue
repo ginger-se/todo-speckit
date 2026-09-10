@@ -2,6 +2,12 @@
 import { computed, onMounted, ref } from "vue";
 import ListServices from "../services/listServices.js";
 import TodoServices from "../services/todoServices.js";
+import {
+  formatDueDate,
+  isTodoOverdue,
+  optionalDueDateRules,
+  toDateInputValue,
+} from "../config/validation.js";
 
 const lists = ref([]);
 const loading = ref(false);
@@ -27,7 +33,9 @@ const todos = ref([]);
 const todosLoading = ref(false);
 const todosError = ref("");
 const newTodoTitle = ref("");
+const newTodoDueDate = ref("");
 const editTodoTitle = ref("");
+const editTodoDueDate = ref("");
 const activeTodo = ref(null);
 const addItemFormRef = ref(null);
 const editItemFormRef = ref(null);
@@ -124,6 +132,7 @@ function closeItemsDialog() {
 
 function openAddItemDialog() {
   newTodoTitle.value = "";
+  newTodoDueDate.value = "";
   todosError.value = "";
   addItemDialog.value = true;
 }
@@ -131,6 +140,7 @@ function openAddItemDialog() {
 function openEditItemDialog(todo) {
   activeTodo.value = todo;
   editTodoTitle.value = todo.title;
+  editTodoDueDate.value = toDateInputValue(todo.dueDate);
   todosError.value = "";
   editItemDialog.value = true;
 }
@@ -207,9 +217,11 @@ async function createTodo() {
   itemSaving.value = true;
   todosError.value = "";
   try {
-    await TodoServices.createTodo(activeList.value.id, {
-      title: newTodoTitle.value.trim(),
-    });
+    const payload = { title: newTodoTitle.value.trim() };
+    if (newTodoDueDate.value) {
+      payload.dueDate = newTodoDueDate.value;
+    }
+    await TodoServices.createTodo(activeList.value.id, payload);
     addItemDialog.value = false;
     await loadTodos();
   } catch (err) {
@@ -231,6 +243,7 @@ async function saveTodoEdit() {
   try {
     await TodoServices.updateTodo(activeTodo.value.id, {
       title: editTodoTitle.value.trim(),
+      dueDate: editTodoDueDate.value ? editTodoDueDate.value : null,
     });
     editItemDialog.value = false;
     await loadTodos();
@@ -510,6 +523,13 @@ onMounted(loadLists);
               >
                 {{ todo.title }}
               </v-list-item-title>
+              <v-list-item-subtitle
+                v-if="todo.dueDate"
+                :class="{ 'text-error': isTodoOverdue(todo) }"
+                data-testid="todo-due-date"
+              >
+                {{ formatDueDate(todo.dueDate) }}
+              </v-list-item-subtitle>
               <template #append>
                 <v-btn
                   icon="mdi-pencil"
@@ -552,6 +572,12 @@ onMounted(loadLists);
               :rules="titleRules"
               autofocus
             />
+            <v-text-field
+              v-model="newTodoDueDate"
+              label="Due date (optional)"
+              type="date"
+              :rules="optionalDueDateRules"
+            />
           </v-form>
         </v-card-text>
         <v-card-actions>
@@ -588,6 +614,13 @@ onMounted(loadLists);
               label="Todo title"
               :rules="titleRules"
               autofocus
+            />
+            <v-text-field
+              v-model="editTodoDueDate"
+              label="Due date (optional)"
+              type="date"
+              :rules="optionalDueDateRules"
+              clearable
             />
           </v-form>
         </v-card-text>
